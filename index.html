@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#0a4f78">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SinalLex">
 <meta name="description" content="SinalLex: atendimento a pessoas surdas com tradução para Libras e conversa por escrito ou por voz.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -707,6 +712,10 @@ const pp=ls.get('cl_prep');if(pp){$('prep').value=pp;lista(pp)}
 ancora();
 if(ls.get('cl_tut2')!=='1')setTimeout(()=>{try{$('dAjuda').showModal()}catch(e){}},700);
 })();
+</script>
+<script>
+try{fetch("manifest.webmanifest").then(r=>r.json()).then(m=>{const l=document.createElement("link");l.rel="apple-touch-icon";l.href=m.icons[0].src;document.head.append(l)}).catch(()=>{})}catch(e){}
+if("serviceWorker" in navigator&&location.protocol==="https:"){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
 </script>
 </body>
 </html>
