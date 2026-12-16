@@ -59,6 +59,11 @@ button:disabled{opacity:.5}
 .h.e{align-self:flex-end;background:var(--az);color:#fff;border-bottom-right-radius:4px}
 .h.c{align-self:flex-start;background:#e2f4e8;color:#123a1f;border-bottom-left-radius:4px}
 @keyframes sobe{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+details.card summary{font-weight:800;font-size:18px;cursor:pointer;list-style:none}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::before{content:"?";display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--az);color:#fff;margin-right:10px;font-size:16px}
+details.card ol{margin:10px 0 2px;padding-left:22px;font-size:16px}
+details.card li{margin:6px 0}
 .vazio{opacity:.6;font-size:15px;margin:0}
 .tg{display:flex;align-items:center;gap:10px;font-size:16px;margin:6px 0 2px;cursor:pointer;user-select:none}
 .tg input{width:22px;height:22px;accent-color:var(--az)}
@@ -88,10 +93,21 @@ footer{margin-top:20px;font-size:13px;opacity:.85}
   </div>
 </header>
 
+<details class="card" id="tut" open>
+  <summary>Como usar</summary>
+  <ol>
+    <li>Espere o boneco abrir no canto direito. Se não abrir, toque na mãozinha azul.</li>
+    <li>Quem atende escreve (ou fala) em <b>Atendente</b> e toca em <b>Mostrar</b>. O boneco sinaliza a frase.</li>
+    <li>Quem é atendido escreve no quadro verde e toca em <b>Enviar mensagem</b>. A mensagem aparece em <b>Conversa</b>.</li>
+    <li>Use <b>Frases prontas</b> para respostas rápidas e <b>Explicar em partes</b> para textos longos.</li>
+    <li>Ao terminar, toque em <b>Nova conversa</b> para apagar tudo.</li>
+  </ol>
+</details>
+
 <div class="card" id="mostra" aria-live="polite">Escreva abaixo e toque em Mostrar.<small>O boneco sinaliza esta frase. Toque nela para repetir.</small></div>
 
 <div class="card">
-  <h2><span class="pt"></span>Escritório</h2>
+  <h2><span class="pt"></span>Atendente</h2>
   <textarea id="eu" placeholder="Escreva aqui ou toque em Falar" enterkeyhint="send"></textarea>
   <div id="status"></div>
   <div class="linha">
@@ -102,9 +118,9 @@ footer{margin-top:20px;font-size:13px;opacity:.85}
 </div>
 
 <div class="card">
-  <h2><span class="pt v"></span>Cliente escreve aqui</h2>
-  <textarea id="ele" placeholder="O cliente digita a mensagem aqui" enterkeyhint="send"></textarea>
-  <div class="linha"><button class="cheio verde" id="resp">Enviar mensagem do cliente</button></div>
+  <h2><span class="pt v"></span>Quem é atendido escreve aqui</h2>
+  <textarea id="ele" placeholder="Digite sua mensagem aqui" enterkeyhint="send"></textarea>
+  <div class="linha"><button class="cheio verde" id="resp">Enviar mensagem</button></div>
 </div>
 
 <div class="card">
@@ -116,7 +132,7 @@ footer{margin-top:20px;font-size:13px;opacity:.85}
 <div class="card">
   <div class="linha" style="margin:0">
     <button id="tPron">Frases prontas</button>
-    <button id="tPrep">Explicar processo</button>
+    <button id="tPrep">Explicar em partes</button>
     <button id="tEdit">Editar frases</button>
     <button id="tBoneco">Esconder boneco</button>
     <button class="perigo" id="nova">Nova conversa</button>
@@ -125,8 +141,8 @@ footer{margin-top:20px;font-size:13px;opacity:.85}
   <div class="painel" id="pPron" hidden><div id="rapidas"></div></div>
 
   <div class="painel" id="pPrep" hidden>
-    <p class="rot">Cole a explicação em frases curtas e toque em Dividir. Toque em cada frase para o boneco sinalizar, uma de cada vez.</p>
-    <textarea id="prep" placeholder="Cole aqui a explicação do processo" style="font-size:18px"></textarea>
+    <p class="rot">Cole um texto longo e toque em Dividir. Toque em cada frase para o boneco sinalizar, uma de cada vez.</p>
+    <textarea id="prep" placeholder="Cole aqui o texto a explicar" style="font-size:18px"></textarea>
     <div class="linha"><button class="cheio" id="dividir">Dividir em frases</button><button id="apagarprep">Apagar</button></div>
     <div id="lista"></div>
   </div>
@@ -141,7 +157,7 @@ footer{margin-top:20px;font-size:13px;opacity:.85}
 <div id="selo" hidden>Sinal<span>Lex</span></div>
 <div id="espaco"></div>
 <footer>
-  <p>O boneco ajuda, mas não substitui um intérprete de Libras. Em assunto importante (acordo, audiência, assinatura), chame um intérprete. Ao terminar cada atendimento, toque em Nova conversa. Evite escrever CPF e número de processo.</p>
+  <p>O boneco ajuda, mas não substitui um intérprete de Libras. Em assuntos importantes (saúde, contratos, questões legais), chame um intérprete. Ao terminar cada atendimento, toque em Nova conversa. Evite escrever dados pessoais, como CPF.</p>
   <p>SinalLex. Desenvolvido por EVQ.</p>
 </footer>
 </div>
@@ -152,7 +168,7 @@ footer{margin-top:20px;font-size:13px;opacity:.85}
 try{new window.VLibras.Widget({rootPath:'https://vlibras.gov.br/app',avatar:'hosana',opacity:1,position:'R'});}
 catch(e){try{new window.VLibras.Widget('https://vlibras.gov.br/app');}catch(e2){}}
 
-const PADRAO='# Receber\nBom dia.\nBoa tarde.\nTudo bem?\nEscreva sua pergunta.\nEspere um momento, por favor.\n# Explicar\nVocê entendeu?\nVocê tem alguma dúvida?\nSeu processo ainda não terminou.\nPode demorar.\nQuando tiver novidade, nós vamos avisar você.\nTraga seus documentos.\n# Encerrar\nVou chamar o advogado.\nObrigado. Deus abençoe!';
+const PADRAO='# Receber\nBom dia.\nBoa tarde.\nTudo bem?\nEscreva sua pergunta.\nEspere um momento, por favor.\n# Conversar\nVocê entendeu?\nVocê tem alguma dúvida?\nPode escrever de novo?\nVou chamar outra pessoa para ajudar.\n# Encerrar\nObrigado.\nAté logo!';
 const $=id=>document.getElementById(id);
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const INICIAL='Escreva abaixo e toque em Mostrar.<small>O boneco sinaliza esta frase. Toque nela para repetir.</small>';
@@ -165,7 +181,7 @@ const ICONE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 
 let painelBoneco=null,escondido=false;
 
-function add(t,quem){t=t.trim();if(!t)return;$('vazio').hidden=true;const p=document.createElement('div');p.className='h '+(quem==='C'?'c':'e');const b=document.createElement('b');b.textContent=quem==='C'?'Cliente':'Escritório';p.append(b,document.createTextNode(t));$('hist').append(p);p.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function add(t,quem){t=t.trim();if(!t)return;$('vazio').hidden=true;const p=document.createElement('div');p.className='h '+(quem==='C'?'c':'e');const b=document.createElement('b');b.textContent=quem==='C'?'Atendido':'Atendente';p.append(b,document.createTextNode(t));$('hist').append(p);p.scrollIntoView({block:'nearest',behavior:'smooth'})}
 function sinalizar(){if(painelBoneco&&!escondido){const m=$('mostra');setTimeout(()=>m.click(),350)}}
 function mostrar(t){t=t.trim();if(!t)return;const m=$('mostra');m.textContent=t;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop');add(t,'E');vibra();window.scrollTo({top:0,behavior:'smooth'});if($('auto').checked)sinalizar()}
 
@@ -177,6 +193,8 @@ $('ele').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preve
 // Ao escrever no celular, leva a caixa para cima, longe do boneco
 ['eu','ele','prep','edit'].forEach(id=>$(id).addEventListener('focus',()=>{if(innerWidth<900)setTimeout(()=>$(id).scrollIntoView({block:'start',behavior:'smooth'}),300)}));
 
+if(ls.get('cl_tut')==='0')$('tut').open=false;
+$('tut').addEventListener('toggle',()=>ls.set('cl_tut',$('tut').open?'1':'0'));
 $('auto').checked=ls.get('cl_auto')!=='0';
 $('auto').addEventListener('change',()=>ls.set('cl_auto',$('auto').checked?'1':'0'));
 
