@@ -3,53 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a6e9c">
+<meta name="theme-color" content="#0a4f78">
 <meta name="description" content="SinalLex: atendimento a pessoas surdas com tradução para Libras e conversa por escrito ou por voz.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SinalLex">
 <title>SinalLex</title>
 <style>
-:root{--az:#0a6e9c;--vd:#1f7a3a;--vm:#b3261e;--bg:#fff;--ink:#111;--soft:#eef4f7}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--ink:#eef2f4;--soft:#1a2a33;--az:#5cc0ee;--vd:#6fd68f;--vm:#ff8a80}}
+:root{--az:#0a6e9c;--az2:#0a4f78;--ceu:#1596d1;--vd:#1f7a3a;--vm:#c0392b;--ink:#0d2330;--soft:#eaf4fa}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.45 system-ui,-apple-system,Arial,sans-serif;padding:0 14px calc(30px + env(safe-area-inset-bottom));padding-left:max(14px,env(safe-area-inset-left));padding-right:76px}
-header{padding:12px 0 4px}
-h1{font-size:30px;margin:0;letter-spacing:.3px}
-h1 span{color:var(--az)}
-.sub{margin:2px 0 0;font-size:16px;opacity:.85}
-h2{font-size:20px;margin:18px 0 6px}
-.dica{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:16px;margin:8px 0}
-textarea{width:100%;font:inherit;font-size:22px;padding:10px;border-radius:12px;border:3px solid var(--az);background:var(--bg);color:var(--ink);min-height:84px;resize:vertical}
-#ele{border-color:var(--vd);font-size:24px;font-weight:700}
-button{font:inherit;font-size:17px;min-height:48px;padding:8px 16px;margin:4px 6px 4px 0;border-radius:12px;border:2px solid var(--az);background:transparent;color:var(--az);touch-action:manipulation;display:inline-flex;align-items:center;gap:8px;justify-content:center}
-button.cheio{background:var(--az);color:var(--bg);font-weight:700}
+body{margin:0;min-height:100vh;color:#fff;font:18px/1.45 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:linear-gradient(165deg,#083d5e 0%,#0a6e9c 50%,#1aa3dd 100%) fixed;padding:0 14px calc(24px + env(safe-area-inset-bottom))}
+@media(min-width:900px){body{padding-right:320px}}
+.wrap{max-width:720px;margin:0 auto}
+header{display:flex;align-items:center;gap:12px;padding:14px 0 6px}
+.logo{width:48px;height:48px;border-radius:14px;background:#fff;color:var(--az);display:grid;place-items:center;font-weight:800;font-size:20px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+h1{font-size:30px;margin:0;line-height:1;letter-spacing:.3px}
+h1 span{color:#9fe0ff}
+.sub{margin:3px 0 0;font-size:15px;opacity:.9}
+.card{background:#fff;color:var(--ink);border-radius:20px;padding:14px;margin:12px 0;box-shadow:0 8px 24px rgba(0,20,40,.28)}
+.card h2{font-size:18px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.pt{width:12px;height:12px;border-radius:50%;background:var(--az);flex:none}
+.pt.v{background:var(--vd)}
+#mostra{position:sticky;top:8px;z-index:5;font-size:30px;line-height:1.3;font-weight:800;border:3px solid #fff;outline:3px solid rgba(255,255,255,.35);cursor:pointer;transition:transform .2s,box-shadow .2s}
+#mostra.pop{animation:pop .45s}
+@keyframes pop{0%{transform:scale(.97)}60%{transform:scale(1.025)}100%{transform:scale(1)}}
+#mostra small{display:block;font-size:13px;font-weight:500;opacity:.65;margin-top:4px}
+textarea{width:100%;font:inherit;font-size:21px;padding:12px;border-radius:14px;border:2px solid #b7d9ea;background:#f7fbfe;color:var(--ink);min-height:84px;resize:vertical;scroll-margin-top:96px;transition:border-color .2s,box-shadow .2s}
+textarea:focus{outline:none;border-color:var(--az);box-shadow:0 0 0 4px rgba(10,110,156,.2)}
+#ele{border-color:#bfe3c8;background:#f6fcf8}
+#ele:focus{border-color:var(--vd);box-shadow:0 0 0 4px rgba(31,122,58,.2)}
+button{font:inherit;font-size:17px;font-weight:600;min-height:48px;padding:8px 18px;margin:4px 6px 4px 0;border-radius:999px;border:2px solid var(--az);background:#fff;color:var(--az);touch-action:manipulation;display:inline-flex;align-items:center;gap:8px;justify-content:center;transition:transform .12s,box-shadow .2s,background .2s;cursor:pointer}
+button:active{transform:scale(.96)}
+button:hover{box-shadow:0 4px 12px rgba(10,110,156,.3)}
+button.cheio{background:linear-gradient(135deg,var(--az),var(--ceu));border-color:transparent;color:#fff}
 button.verde{border-color:var(--vd);color:var(--vd)}
-button.verde.cheio{background:var(--vd);color:var(--bg)}
+button.verde.cheio{background:linear-gradient(135deg,#1f7a3a,#34a853);color:#fff}
 button.perigo{border-color:var(--vm);color:var(--vm)}
 button[aria-pressed=true]{background:var(--vm);border-color:var(--vm);color:#fff;animation:pulsa 1.1s infinite}
 @keyframes pulsa{50%{opacity:.7}}
 button svg{width:22px;height:22px;flex:none}
 button:disabled{opacity:.5}
-.linha{display:flex;flex-wrap:wrap;margin-top:2px}
-.linha .cheio{flex:1 1 140px}
-#status,#status2{font-size:15px;min-height:20px;margin:2px 0;color:var(--vm)}
-#mostra{position:sticky;top:0;z-index:5;background:var(--bg);font-size:30px;line-height:1.3;font-weight:700;border:3px dashed var(--az);border-radius:14px;padding:14px;margin:10px 0;cursor:pointer}
-.rot{font-size:14px;opacity:.8;margin:0}
-.fr{font-size:23px;padding:10px 12px;margin:6px 0;border-radius:10px;background:var(--soft);cursor:pointer}
-.h{margin:4px 0;padding:6px 10px;background:var(--soft);border-left:6px solid var(--az);font-size:18px}
-.h.c{border-left-color:var(--vd)}
-.grupo{font-size:15px;font-weight:700;margin:10px 0 0;opacity:.85}
-.painel{border:2px solid var(--soft);border-radius:12px;padding:6px 12px 12px;margin:8px 0}
+.linha{display:flex;flex-wrap:wrap;margin-top:4px}
+.linha .cheio{flex:1 1 150px}
+#status{font-size:14px;min-height:18px;margin:2px 0;color:var(--vm)}
+.chip{font-size:17px;font-weight:500;background:var(--soft);border-color:transparent;color:var(--ink);border-radius:14px;text-align:left}
+.grupo{font-size:13px;font-weight:700;margin:12px 0 2px;color:var(--az);text-transform:uppercase;letter-spacing:.8px}
+.fr{font-size:21px;padding:10px 12px;margin:6px 0;border-radius:12px;background:var(--soft);cursor:pointer;transition:transform .12s,background .2s}
+.fr:active{transform:scale(.98)}
+.fr.ativa{background:#cfeaf8;outline:2px solid var(--az)}
+.rot{font-size:14px;opacity:.75;margin:4px 0}
+#hist{display:flex;flex-direction:column;gap:8px}
+.h{max-width:88%;padding:9px 13px;border-radius:18px;font-size:17px;animation:sobe .3s;word-wrap:break-word}
+.h b{display:block;font-size:12px;opacity:.75;margin-bottom:1px}
+.h.e{align-self:flex-end;background:var(--az);color:#fff;border-bottom-right-radius:4px}
+.h.c{align-self:flex-start;background:#e2f4e8;color:#123a1f;border-bottom-left-radius:4px}
+@keyframes sobe{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.vazio{opacity:.6;font-size:15px;margin:0}
+.tg{display:flex;align-items:center;gap:10px;font-size:16px;margin:6px 0 2px;cursor:pointer;user-select:none}
+.tg input{width:22px;height:22px;accent-color:var(--az)}
 .painel[hidden]{display:none}
-footer{margin-top:26px;font-size:14px;opacity:.8}
-#selo{position:fixed;z-index:2147483000;pointer-events:none;background:#0a6e9c;color:#fff;font:700 15px/1 system-ui,Arial,sans-serif;letter-spacing:.5px;padding:6px 12px;border-radius:10px 10px 0 0;box-shadow:0 2px 6px rgba(0,0,0,.25)}
-#selo span{color:#9fe0ff}
+footer{margin-top:20px;font-size:13px;opacity:.85}
+#selo{position:fixed;z-index:2147483000;pointer-events:none;background:#fff;color:var(--az);font:800 14px/1 system-ui,Arial,sans-serif;letter-spacing:.5px;padding:6px 12px;border-radius:10px 10px 0 0;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#selo span{color:var(--ceu)}
 #selo[hidden]{display:none}
 #espaco{height:0}
-body.boneco #espaco{height:410px}
-@media (max-width:480px){h1{font-size:26px}.sub{display:none}.dica{font-size:14px;padding:6px 10px;margin:6px 0}#mostra{font-size:26px;padding:10px;margin:6px 0}textarea{min-height:64px;font-size:20px}h2{margin:10px 0 4px;font-size:18px}.rot{display:none}}
+@media (max-width:600px){h1{font-size:26px}.sub{display:none}#mostra{font-size:25px;padding:10px}textarea{min-height:70px;font-size:19px}.card{padding:12px;margin:10px 0}}
 </style>
 </head>
 <body>
@@ -60,86 +79,108 @@ body.boneco #espaco{height:410px}
   <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
 </div>
 
+<div class="wrap">
 <header>
-  <h1>Sinal<span>Lex</span></h1>
-  <p class="sub">Atendimento em Libras, por escrito ou por voz</p>
+  <div class="logo">SL</div>
+  <div>
+    <h1>Sinal<span>Lex</span></h1>
+    <p class="sub">Atendimento em Libras, por escrito ou por voz</p>
+  </div>
 </header>
-<div class="dica">Toque uma vez na <b>mãozinha azul</b> (lado direito) para ligar o boneco. Depois toque na frase grande para ele sinalizar.</div>
 
-<div id="mostra" aria-live="polite">Escreva ou fale abaixo e toque em Mostrar.</div>
-<p class="rot">Toque na frase acima para o boneco sinalizar.</p>
+<div class="card" id="mostra" aria-live="polite">Escreva abaixo e toque em Mostrar.<small>O boneco sinaliza esta frase. Toque nela para repetir.</small></div>
 
-<h2>Escritório</h2>
-<textarea id="eu" placeholder="Escreva aqui ou toque em Falar" enterkeyhint="send"></textarea>
-<div id="status"></div>
-<div class="linha">
-  <button class="cheio" id="enviar">Mostrar</button>
-  <button id="micEu" aria-pressed="false"></button>
+<div class="card">
+  <h2><span class="pt"></span>Escritório</h2>
+  <textarea id="eu" placeholder="Escreva aqui ou toque em Falar" enterkeyhint="send"></textarea>
+  <div id="status"></div>
+  <div class="linha">
+    <button class="cheio" id="enviar">Mostrar</button>
+    <button id="micEu" aria-pressed="false"></button>
+  </div>
+  <label class="tg"><input type="checkbox" id="auto" checked> Boneco sinaliza sozinho ao tocar em Mostrar</label>
 </div>
 
-<h2>Cliente escreve aqui</h2>
-<textarea id="ele" placeholder="O cliente digita a mensagem aqui" enterkeyhint="send"></textarea>
-<div class="linha">
-  <button class="cheio verde" id="resp">Enviar mensagem do cliente</button>
-</div>
-<div id="hist"></div>
-
-<div class="linha" style="margin-top:14px">
-  <button id="tPron">Frases prontas</button>
-  <button id="tPrep">Explicar processo</button>
-  <button id="tEdit">Editar frases</button>
-  <button class="perigo" id="nova">Nova conversa</button>
+<div class="card">
+  <h2><span class="pt v"></span>Cliente escreve aqui</h2>
+  <textarea id="ele" placeholder="O cliente digita a mensagem aqui" enterkeyhint="send"></textarea>
+  <div class="linha"><button class="cheio verde" id="resp">Enviar mensagem do cliente</button></div>
 </div>
 
-<div class="painel" id="pPron" hidden><div id="rapidas"></div></div>
-
-<div class="painel" id="pPrep" hidden>
-  <p class="rot" style="margin:8px 0">Cole a explicação em frases curtas e toque em Dividir. Cada frase vira um item para tocar, um de cada vez.</p>
-  <textarea id="prep" placeholder="Cole aqui a explicação do processo" style="font-size:18px;border-color:#888"></textarea>
-  <div class="linha"><button class="cheio" id="dividir">Dividir em frases</button><button id="apagarprep">Apagar</button></div>
-  <div id="lista"></div>
+<div class="card">
+  <h2>Conversa</h2>
+  <p class="vazio" id="vazio">As mensagens aparecem aqui.</p>
+  <div id="hist"></div>
 </div>
 
-<div class="painel" id="pEdit" hidden>
-  <p class="rot" style="margin:8px 0">Uma frase por linha. Linha começando com # cria um grupo. Fica salvo neste aparelho.</p>
-  <textarea id="edit" style="font-size:17px;border-color:#888;min-height:180px"></textarea>
-  <div class="linha"><button class="cheio" id="salvar">Salvar</button><button id="padrao">Voltar ao padrão</button><span id="ok"></span></div>
+<div class="card">
+  <div class="linha" style="margin:0">
+    <button id="tPron">Frases prontas</button>
+    <button id="tPrep">Explicar processo</button>
+    <button id="tEdit">Editar frases</button>
+    <button id="tBoneco">Esconder boneco</button>
+    <button class="perigo" id="nova">Nova conversa</button>
+  </div>
+
+  <div class="painel" id="pPron" hidden><div id="rapidas"></div></div>
+
+  <div class="painel" id="pPrep" hidden>
+    <p class="rot">Cole a explicação em frases curtas e toque em Dividir. Toque em cada frase para o boneco sinalizar, uma de cada vez.</p>
+    <textarea id="prep" placeholder="Cole aqui a explicação do processo" style="font-size:18px"></textarea>
+    <div class="linha"><button class="cheio" id="dividir">Dividir em frases</button><button id="apagarprep">Apagar</button></div>
+    <div id="lista"></div>
+  </div>
+
+  <div class="painel" id="pEdit" hidden>
+    <p class="rot">Uma frase por linha. Linha começando com # cria um grupo. Fica salvo neste aparelho.</p>
+    <textarea id="edit" style="font-size:17px;min-height:180px"></textarea>
+    <div class="linha"><button class="cheio" id="salvar">Salvar</button><button id="padrao">Voltar ao padrão</button><span id="ok"></span></div>
+  </div>
 </div>
 
 <div id="selo" hidden>Sinal<span>Lex</span></div>
 <div id="espaco"></div>
 <footer>
-  <p>O boneco ajuda, mas não substitui um intérprete de Libras. Em assunto importante (acordo, audiência, assinatura), chame um intérprete. Ao terminar cada atendimento, toque em Nova conversa.</p>
+  <p>O boneco ajuda, mas não substitui um intérprete de Libras. Em assunto importante (acordo, audiência, assinatura), chame um intérprete. Ao terminar cada atendimento, toque em Nova conversa. Evite escrever CPF e número de processo.</p>
   <p>SinalLex. Desenvolvido por EVQ.</p>
 </footer>
+</div>
 
 <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
 <script>
 (function(){
-// Boneco: tenta com opções (avatar, posição); se falhar, usa o jeito simples
 try{new window.VLibras.Widget({rootPath:'https://vlibras.gov.br/app',avatar:'hosana',opacity:1,position:'R'});}
 catch(e){try{new window.VLibras.Widget('https://vlibras.gov.br/app');}catch(e2){}}
 
-const PADRAO='# Receber\nBom dia.\nBoa tarde.\nTudo bem?\nEscreva ou fale sua pergunta.\nEspere um momento, por favor.\n# Explicar\nVocê entendeu?\nVocê tem alguma dúvida?\nSeu processo ainda não terminou.\nPode demorar.\nQuando tiver novidade, nós vamos avisar você.\nTraga seus documentos.\n# Encerrar\nVou chamar o advogado.\nObrigado. Deus abençoe!';
+const PADRAO='# Receber\nBom dia.\nBoa tarde.\nTudo bem?\nEscreva sua pergunta.\nEspere um momento, por favor.\n# Explicar\nVocê entendeu?\nVocê tem alguma dúvida?\nSeu processo ainda não terminou.\nPode demorar.\nQuando tiver novidade, nós vamos avisar você.\nTraga seus documentos.\n# Encerrar\nVou chamar o advogado.\nObrigado. Deus abençoe!';
 const $=id=>document.getElementById(id);
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
-const INICIAL='Escreva ou fale abaixo e toque em Mostrar.';
+const INICIAL='Escreva abaixo e toque em Mostrar.<small>O boneco sinaliza esta frase. Toque nela para repetir.</small>';
+const vibra=()=>{try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}};
 
-// O VLibras captura cliques; os botões são tratados antes dele
 function on(el,fn){el._h=fn}
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&b._h){e.stopPropagation();e.preventDefault();b._h(e)}},true);
 
 const ICONE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 
-function add(t,quem){t=t.trim();if(!t)return;const p=document.createElement('p');p.className='h'+(quem==='C'?' c':'');p.textContent=(quem==='C'?'Cliente: ':'Escritório: ')+t;$('hist').prepend(p)}
-function mostrar(t){t=t.trim();if(!t)return;$('mostra').textContent=t;add(t,'E');window.scrollTo({top:0,behavior:'smooth'})}
+let painelBoneco=null,escondido=false;
+
+function add(t,quem){t=t.trim();if(!t)return;$('vazio').hidden=true;const p=document.createElement('div');p.className='h '+(quem==='C'?'c':'e');const b=document.createElement('b');b.textContent=quem==='C'?'Cliente':'Escritório';p.append(b,document.createTextNode(t));$('hist').append(p);p.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function sinalizar(){if(painelBoneco&&!escondido){const m=$('mostra');setTimeout(()=>m.click(),350)}}
+function mostrar(t){t=t.trim();if(!t)return;const m=$('mostra');m.textContent=t;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop');add(t,'E');vibra();window.scrollTo({top:0,behavior:'smooth'});if($('auto').checked)sinalizar()}
 
 on($('enviar'),()=>{mostrar($('eu').value);$('eu').value=''});
 $('eu').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('enviar')._h()}});
-on($('resp'),()=>{add($('ele').value,'C');$('ele').value=''});
+on($('resp'),()=>{add($('ele').value,'C');$('ele').value='';vibra()});
 $('ele').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('resp')._h()}});
 
-// Ditado por voz (transcreve enquanto fala)
+// Ao escrever no celular, leva a caixa para cima, longe do boneco
+['eu','ele','prep','edit'].forEach(id=>$(id).addEventListener('focus',()=>{if(innerWidth<900)setTimeout(()=>$(id).scrollIntoView({block:'start',behavior:'smooth'}),300)}));
+
+$('auto').checked=ls.get('cl_auto')!=='0';
+$('auto').addEventListener('change',()=>ls.set('cl_auto',$('auto').checked?'1':'0'));
+
+// Ditado por voz
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function microfone(btn,ta,st){
   const rotulo=(ativo)=>{btn.setAttribute('aria-pressed',ativo?'true':'false');btn.innerHTML=ICONE+'<span>'+(ativo?'Parar':'Falar')+'</span>'};
@@ -163,44 +204,54 @@ function microfone(btn,ta,st){
 }
 microfone($('micEu'),$('eu'),$('status'));
 
-// Frases prontas em grupos
+// Frases prontas
 function rapidas(txt){
   const r=$('rapidas');r.textContent='';
   txt.split('\n').map(s=>s.trim()).filter(Boolean).forEach(l=>{
     if(l[0]==='#'){const g=document.createElement('p');g.className='grupo';g.textContent=l.replace(/^#+\s*/,'');r.append(g)}
-    else{const b=document.createElement('button');b.textContent=l;on(b,()=>mostrar(l));r.append(b)}
+    else{const b=document.createElement('button');b.className='chip';b.textContent=l;on(b,()=>mostrar(l));r.append(b)}
   });
   $('edit').value=txt;
 }
-function lista(txt){const l=$('lista');l.textContent='';txt.split(/\n+|(?<=[.!?])\s+/).map(s=>s.trim()).filter(Boolean).forEach((s,i)=>{const p=document.createElement('p');p.className='fr';p.textContent=(i+1)+'. '+s;l.append(p)})}
+function lista(txt){const l=$('lista');l.textContent='';txt.split(/\n+|(?<=[.!?])\s+/).map(s=>s.trim()).filter(Boolean).forEach((s,i)=>{const p=document.createElement('div');p.className='fr';p.textContent=(i+1)+'. '+s;p.addEventListener('click',()=>{document.querySelectorAll('.fr.ativa').forEach(x=>x.classList.remove('ativa'));p.classList.add('ativa');mostrar(s)});l.append(p)})}
 on($('dividir'),()=>{lista($('prep').value);ls.set('cl_prep',$('prep').value)});
 on($('apagarprep'),()=>{$('prep').value='';$('lista').textContent='';ls.del('cl_prep')});
 on($('salvar'),()=>{const t=$('edit').value;ls.set('cl_rapidas2',t);rapidas(t);$('ok').textContent='Salvo.';setTimeout(()=>$('ok').textContent='',2500)});
 on($('padrao'),()=>{ls.del('cl_rapidas2');rapidas(PADRAO)});
 
-// Abrir e fechar painéis
 function painel(botao,id){on($(botao),()=>{const p=$(id);const abrir=p.hidden;['pPron','pPrep','pEdit'].forEach(x=>$(x).hidden=true);p.hidden=!abrir})}
 painel('tPron','pPron');painel('tPrep','pPrep');painel('tEdit','pEdit');
 
-// Nova conversa: apaga tudo
+on($('tBoneco'),()=>{escondido=!escondido;$('tBoneco').textContent=escondido?'Mostrar boneco':'Esconder boneco';if(painelBoneco)painelBoneco.style.display=escondido?'none':'';if(escondido){$('selo').hidden=true;$('espaco').style.height='0'}});
+
 on($('nova'),()=>{
-  $('hist').textContent='';$('mostra').textContent=INICIAL;
+  $('hist').textContent='';$('vazio').hidden=false;$('mostra').innerHTML=INICIAL;
   $('eu').value='';$('ele').value='';$('prep').value='';$('lista').textContent='';ls.del('cl_prep');
   $('status').textContent='';
-  window.scrollTo({top:0});
+  window.scrollTo({top:0,behavior:'smooth'});
 });
 
-// Prende o painel do boneco embaixo da tela, para não cobrir a frase e os quadros
+// Boneco sempre no canto inferior direito; menor no celular; sem cobrir o texto
 function ancora(){
   const h=document.getElementById('vlibras-app-root');if(!h||!h.shadowRoot)return;
   const p=[...h.shadowRoot.querySelectorAll('div')].find(e=>typeof e.className==='string'&&e.className.indexOf('top-1/2')>-1&&e.className.indexOf('fixed')>-1);
-  const rc=p&&p.getBoundingClientRect(),vis=!!p&&rc.width>100;
-  document.body.classList.toggle('boneco',vis);
-  const sl=document.getElementById('selo');
-  if(vis){sl.hidden=false;sl.style.left=rc.left+'px';sl.style.top=(rc.top-sl.offsetHeight)+'px'}else sl.hidden=true;
-  if(p&&!p.dataset.sl){p.dataset.sl='1';p.style.top='auto';p.style.bottom='8px';p.style.right='8px';p.style.transform='none'}
+  painelBoneco=p||null;
+  const sl=$('selo'),es=$('espaco');
+  if(!p||escondido){return}
+  p.style.top='auto';p.style.bottom='8px';p.style.right='8px';p.style.left='auto';
+  p.style.transformOrigin='bottom right';
+  p.style.transform=innerWidth<900?'scale(.6)':'none';
+  const rc=p.getBoundingClientRect(),vis=rc.width>60;
+  if(vis){
+    sl.hidden=false;sl.style.left=rc.left+'px';sl.style.top=(rc.top-sl.offsetHeight)+'px';
+    es.style.height=innerWidth<900?(rc.height+30)+'px':'0';
+  }else{sl.hidden=true;es.style.height='0'}
 }
-setInterval(ancora,700);
+setInterval(ancora,500);
+addEventListener('resize',ancora);
+
+// Abre o boneco sozinho
+setTimeout(()=>{try{const b=document.querySelector('[vw-access-button]');if(b&&!painelBoneco)b.click()}catch(e){}},2000);
 
 rapidas(ls.get('cl_rapidas2')||PADRAO);
 const pp=ls.get('cl_prep');if(pp){$('prep').value=pp;lista(pp)}
