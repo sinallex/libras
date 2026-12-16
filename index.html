@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a6e9c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Libras">
+<title>Conversa em Libras</title>
+<style>
+:root{--az:#0a6e9c;--vd:#1f7a3a;--bg:#fff;--ink:#111;--soft:#eef4f7}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--ink:#eef2f4;--soft:#1a2a33;--az:#5cc0ee;--vd:#6fd68f}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 system-ui,-apple-system,Arial,sans-serif;padding:0 14px calc(40px + env(safe-area-inset-bottom));padding-left:max(14px,env(safe-area-inset-left));padding-right:70px}
+h1{font-size:26px;margin:14px 0 6px}
+h2{font-size:19px;margin:22px 0 6px}
+.dica{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:16px;margin:8px 0}
+textarea{width:100%;font:inherit;font-size:20px;padding:10px;border-radius:12px;border:3px solid var(--az);background:var(--bg);color:var(--ink);min-height:76px;resize:vertical}
+#ele{border-color:var(--vd);font-size:24px;font-weight:700}
+button{font:inherit;font-size:16px;min-height:46px;padding:8px 14px;margin:4px 4px 4px 0;border-radius:10px;border:2px solid var(--az);background:transparent;color:var(--az);touch-action:manipulation}
+button.cheio{background:var(--az);color:var(--bg);font-weight:700}
+.envia{width:100%;margin:6px 0}
+#mostra{position:sticky;top:0;z-index:5;background:var(--bg);font-size:28px;font-weight:700;border:3px dashed var(--az);border-radius:14px;padding:14px;margin:10px 0;cursor:pointer}
+.fr{font-size:22px;padding:10px 12px;margin:6px 0;border-radius:10px;background:var(--soft);cursor:pointer}
+.h{margin:4px 0;padding:6px 10px;background:var(--soft);border-left:6px solid var(--az);font-size:17px}
+.h.c{border-left-color:var(--vd)}
+.aviso{font-size:15px;opacity:.85;margin-top:24px}
+</style>
+</head>
+<body>
+
+<!-- Boneco oficial do VLibras (Governo Federal) -->
+<div vw class="enabled">
+  <div vw-access-button class="active"></div>
+  <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
+</div>
+
+<h1>Conversa em Libras</h1>
+<div class="dica">Toque uma vez na <b>mãozinha azul</b> (lado direito) para ligar o boneco. Depois toque na frase grande para ele sinalizar.</div>
+
+<h2>1. Escreva para o cliente</h2>
+<textarea id="eu" placeholder="Escreva aqui" enterkeyhint="send"></textarea>
+<button class="cheio envia" id="enviar">Mostrar frase</button>
+<div id="rapidas"></div>
+
+<div id="mostra" aria-live="polite">Escreva acima e toque em Mostrar frase.</div>
+
+<h2>2. O cliente responde aqui</h2>
+<textarea id="ele" style="border-color:var(--vd)" placeholder="O cliente escreve aqui" enterkeyhint="send"></textarea>
+<button class="cheio envia" id="resp" style="background:var(--vd);border-color:var(--vd)">Registrar resposta</button>
+<button id="limpar">Limpar conversa</button>
+<div id="hist"></div>
+
+<h2>3. Mensagem preparada (andamento do processo)</h2>
+<textarea id="prep" placeholder="Cole aqui a explicação em frases curtas" style="font-size:17px;border-color:#888"></textarea>
+<button class="cheio" id="dividir">Dividir em frases</button>
+<button id="apagarprep">Apagar mensagem</button>
+<div id="lista"></div>
+
+<h2>4. Frases rápidas</h2>
+<div class="dica">Uma frase por linha. Fica salva neste aparelho.</div>
+<textarea id="edit" style="font-size:16px;border-color:#888;min-height:140px"></textarea>
+<button class="cheio" id="salvar">Salvar frases</button>
+<button id="padrao">Voltar ao padrão</button>
+<span id="ok"></span>
+
+<p class="aviso">O boneco ajuda, mas não substitui um intérprete de Libras. Em assunto importante (acordo, audiência, assinatura), chame um intérprete. Ao terminar cada atendimento, toque em Limpar conversa e Apagar mensagem.</p>
+
+<script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+<script>
+try{new window.VLibras.Widget('https://vlibras.gov.br/app');}catch(e){}
+
+const PADRAO=['Bom dia.','Boa tarde.','Tudo bem?','Você entendeu?','Você tem alguma dúvida?','Escreva sua pergunta no quadro verde.','Espere um momento, por favor.','Vou chamar o advogado.','Seu processo ainda não terminou.','Pode demorar.','Quando tiver novidade, nós vamos avisar você.','Traga seus documentos.','Obrigado. Deus abençoe!'];
+const $=id=>document.getElementById(id);
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const INICIAL='Escreva acima e toque em Mostrar frase.';
+
+function add(t,quem){t=t.trim();if(!t)return;const p=document.createElement('p');p.className='h'+(quem==='C'?' c':'');p.textContent=(quem==='C'?'Cliente: ':'Escritório: ')+t;$('hist').prepend(p)}
+function mostrar(t){t=t.trim();if(!t)return;$('mostra').textContent=t;add(t,'E');window.scrollTo({top:0,behavior:'smooth'})}
+
+$('enviar').onclick=()=>{mostrar($('eu').value);$('eu').value=''};
+$('eu').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('enviar').click()}});
+$('resp').onclick=()=>{add($('ele').value,'C');$('ele').value=''};
+$('ele').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('resp').click()}});
+$('limpar').onclick=()=>{$('hist').textContent='';$('mostra').textContent=INICIAL};
+
+function rapidas(arr){const r=$('rapidas');r.textContent='';arr.forEach(q=>{const b=document.createElement('button');b.textContent=q;b.onclick=()=>mostrar(q);r.append(b)});$('edit').value=arr.join('\n')}
+function lista(txt){const l=$('lista');l.textContent='';txt.split(/\n+|(?<=[.!?])\s+/).map(s=>s.trim()).filter(Boolean).forEach((s,i)=>{const p=document.createElement('p');p.className='fr';p.textContent=(i+1)+'. '+s;l.append(p)})}
+$('dividir').onclick=()=>{lista($('prep').value);ls.set('cl_prep',$('prep').value)};
+$('apagarprep').onclick=()=>{$('prep').value='';$('lista').textContent='';ls.del('cl_prep')};
+$('salvar').onclick=()=>{const a=$('edit').value.split('\n').map(s=>s.trim()).filter(Boolean);ls.set('cl_rapidas',JSON.stringify(a));rapidas(a);$('ok').textContent='Salvo.';setTimeout(()=>$('ok').textContent='',2500)};
+$('padrao').onclick=()=>{ls.del('cl_rapidas');rapidas(PADRAO)};
+
+let r=null;try{r=JSON.parse(ls.get('cl_rapidas')||'null')}catch(e){}
+rapidas(Array.isArray(r)&&r.length?r:PADRAO);
+const pp=ls.get('cl_prep');if(pp){$('prep').value=pp;lista(pp)}
+</script>
+</body>
+</html>
