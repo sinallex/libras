@@ -99,6 +99,10 @@ dialog::backdrop{background:rgba(3,30,50,.6);backdrop-filter:blur(4px)}
 .dlg textarea:focus{outline:none;border-color:var(--az)}
 .tg{display:flex;align-items:center;gap:10px;font-size:16px;margin:8px 0;cursor:pointer;user-select:none}
 .tg input{width:22px;height:22px;accent-color:var(--az)}
+.sgabas{display:flex;gap:6px;margin:8px 0}.sgabas button{flex:1;margin:0}.sgabas button.on{background:var(--az);color:#fff;border-color:var(--az)}
+.sgrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #dbe9f2;font-size:15px}
+.sgbox{position:relative;margin-top:8px}.sgbox video{width:100%;border-radius:16px;background:#0d2330;max-height:44vh;transform:scaleX(-1);display:block}.sgbox canvas{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none}
+#sgRes{background:var(--soft);border-radius:16px;padding:12px;margin-top:10px}#sgTxt{font-size:20px;margin:0 0 4px}.sgbtn{display:flex;gap:8px;margin-top:8px}.sgbtn button{flex:1;margin:0}#sgAlt{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .rot{font-size:14px;color:#5b7686;margin:4px 0}
 .linha{display:flex;flex-wrap:wrap}
 footer{margin:22px 0 6px;font-size:12.5px;opacity:.85;text-align:center}
@@ -176,8 +180,36 @@ footer{margin:22px 0 6px;font-size:12.5px;opacity:.85;text-align:center}
     <p class="rot">O vídeo fica só neste aparelho: nada é enviado nem salvo na internet. Peça a autorização de quem for filmado antes de gravar. A câmera não traduz os sinais; ela serve para gravar e mostrar a um intérprete ou a alguém de confiança.</p>
     <video id="vid" playsinline muted style="width:100%;border-radius:16px;background:#0d2330;max-height:48vh;transform:scaleX(-1);margin-top:8px"></video>
     <p id="camSt" class="rot" style="min-height:20px;color:#c0392b"></p>
+    <button id="abreSinais2" style="width:100%;margin-bottom:8px">Sinais por câmera (teste)</button>
     <div class="linha"><button class="cheio" id="camLiga">Ligar câmera</button><button id="camGrava" disabled>Gravar</button><button id="camBaixa" disabled>Baixar vídeo</button></div>
     <button id="fechaCam" style="width:100%;margin-top:10px">Fechar</button>
+  </div>
+</dialog>
+
+<dialog id="dSinais">
+  <div class="dlg">
+    <h2>Sinais por câmera <small style="font-size:12px;background:#fde8c8;color:#7a4a00;border-radius:8px;padding:2px 8px;vertical-align:middle">teste</small></h2>
+    <p class="rot">Experimental. Reconhece só os sinais que a própria pessoa ensinou aqui, no aparelho dela. Nada é enviado: a imagem fica neste aparelho. Só o leitor de mãos é baixado da internet. Nada entra na conversa sem confirmação, e se estiver errado a pessoa escreve.</p>
+    <div class="sgabas"><button id="sgTR" class="on">Reconhecer</button><button id="sgTE">Ensinar sinais</button></div>
+    <div class="sgbox"><video id="sgVid" playsinline muted></video><canvas id="sgCv"></canvas></div>
+    <p id="sgSt" class="rot" style="min-height:20px"></p>
+    <button class="cheio" id="sgLiga" style="width:100%">Ligar câmera</button>
+    <div id="sgPR">
+      <div id="sgRes" hidden>
+        <p id="sgTxt"></p><p id="sgConf" class="rot"></p><div id="sgAlt"></div>
+        <div class="sgbtn"><button class="cheio" id="sgOk">É isso, enviar</button><button id="sgNao">Não é isso</button></div>
+      </div>
+    </div>
+    <div id="sgPE" hidden>
+      <p class="rot">Quem sinaliza escolhe a palavra e grava o sinal pelo menos 3 vezes, em momentos diferentes. Quanto mais exemplos, melhor. Funciona melhor com poucas palavras (algumas dezenas) e com a mesma pessoa que ensinou.</p>
+      <input id="sgNome" placeholder="Palavra que o sinal significa" style="width:100%;font-size:16px;padding:10px;border-radius:12px;border:1.5px solid #bcd4e2;box-sizing:border-box">
+      <div id="sgSug" class="chips" style="margin:8px 0"></div>
+      <button class="cheio" id="sgGrava" style="width:100%">Gravar exemplo (3 segundos)</button>
+      <h3 style="font-size:15px;margin:14px 0 4px">Sinais ensinados</h3>
+      <div id="sgLista"></div>
+      <button class="perigo" id="sgApagaTudo" style="width:100%;margin-top:8px">Apagar todos os sinais ensinados</button>
+    </div>
+    <button id="fechaSinais" style="width:100%;margin-top:12px">Fechar</button>
   </div>
 </dialog>
 
@@ -211,6 +243,7 @@ footer{margin:22px 0 6px;font-size:12.5px;opacity:.85;text-align:center}
     <textarea id="edit" style="min-height:170px"></textarea>
     <div class="linha"><button class="cheio" id="salvar">Salvar</button><button id="padrao">Voltar ao padrão</button><span id="ok" class="rot"></span></div>
 
+    <button id="abreSinais" style="width:100%;margin-bottom:8px">Sinais por câmera (teste)</button>
     <button id="fechaMais" style="width:100%;margin-top:14px">Fechar</button>
   </div>
 </dialog>
@@ -356,6 +389,260 @@ on($('fechaPartes'),()=>{lista('');$('prep').value='';ls.del('cl_prep')});
   });
   $('dCam').addEventListener('close',()=>{zera();st.style.color='#c0392b'});
 })();
+
+// ===== Sinais por câmera (teste): leitor de mãos MediaPipe no aparelho + sinais ensinados por você =====
+(function(){
+//#PURE-START
+const NF=20;
+function featFrame(hands){
+  const slots=[null,null];
+  hands.forEach(h=>{
+    let idx=h.label==='Left'?0:1;
+    if(slots[idx])idx=1-idx;
+    const lm=h.lm,w=lm[0],r=lm[9];
+    const sc=Math.hypot(r.x-w.x,r.y-w.y)||1e-3;
+    const s=[];
+    for(let i=0;i<21;i++){s.push((lm[i].x-w.x)/sc,(lm[i].y-w.y)/sc)}
+    slots[idx]={s:s,p:[w.x,w.y]};
+  });
+  return slots;
+}
+function frameDist(a,b){
+  let d=0;
+  for(let k=0;k<2;k++){
+    const A=a[k],B=b[k];
+    if(A&&B){
+      let e=0;
+      for(let i=0;i<42;i++){const t=A.s[i]-B.s[i];e+=t*t}
+      d+=Math.sqrt(e/42)+0.8*Math.hypot(A.p[0]-B.p[0],A.p[1]-B.p[1]);
+    }else if(A||B){d+=0.9}
+  }
+  return d;
+}
+function resample(seq){
+  const out=[],n=seq.length;
+  for(let i=0;i<NF;i++){out.push(seq[Math.round(i*(n-1)/(NF-1))])}
+  return out;
+}
+function dtw(a,b){
+  const n=a.length,m=b.length,INF=1e9;
+  let prev=new Array(m+1).fill(INF),cur;
+  prev[0]=0;
+  for(let i=1;i<=n;i++){
+    cur=new Array(m+1).fill(INF);
+    for(let j=1;j<=m;j++){
+      const c=frameDist(a[i-1],b[j-1]);
+      cur[j]=c+Math.min(prev[j],cur[j-1],prev[j-1]);
+    }
+    prev=cur;
+  }
+  return prev[m]/(n+m);
+}
+function limiares(exs){
+  const g={};
+  exs.forEach(e=>{(g[e.label]=g[e.label]||[]).push(e.seq)});
+  const meta={};
+  Object.keys(g).forEach(l=>{
+    const L=g[l];let soma=0,c=0;
+    for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){soma+=dtw(L[i],L[j]);c++}
+    meta[l]={n:L.length,thr:c?Math.max(0.3,1.6*soma/c):null};
+  });
+  return meta;
+}
+function classifica(seq,exs,meta){
+  const best={};
+  exs.forEach(e=>{const d=dtw(seq,e.seq);if(!(e.label in best)||d<best[e.label])best[e.label]=d});
+  return Object.keys(best).map(l=>({label:l,dist:best[l],thr:meta[l]?meta[l].thr:null,n:meta[l]?meta[l].n:0})).sort((a,b)=>a.dist-b.dist);
+}
+function decide(lista){
+  const t=lista[0];
+  if(!t||t.n<2||t.thr==null||t.dist>t.thr)return {ok:false};
+  const razao=t.dist/t.thr,margem=lista[1]?lista[1].dist/t.dist:9;
+  const conf=(razao<0.6&&margem>1.4)?'alta':(razao<0.85?'média':'baixa');
+  return {ok:true,label:t.label,conf:conf};
+}
+//#PURE-END
+
+const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const MODELO='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+const vid=$('sgVid'),cv=$('sgCv'),st=$('sgSt'),ctx=cv.getContext('2d');
+let mp=null,lmk=null,stream=null,rodando=false,modoS='R',exs=[],meta={},ultimo=0,ultT=-1;
+let seg=null,pres=0,aus=0,gravando=false,buf=[],atual=null;
+
+function carrega(){try{const v=JSON.parse(ls.get('cl_sinais')||'[]');return Array.isArray(v)?v.filter(e=>e&&e.label&&Array.isArray(e.seq)&&e.seq.length===NF):[]}catch(e){return[]}}
+function salva(){
+  try{localStorage.setItem('cl_sinais',JSON.stringify(exs,(k,v)=>typeof v==='number'?Math.round(v*1000)/1000:v));return true}
+  catch(e){st.textContent='Sem espaço para salvar este exemplo. Apague alguns sinais.';return false}
+}
+function msg(t,ok){st.textContent=t;st.style.color=ok?'#1f7a3a':'#c0392b'}
+
+function lista(){
+  const g={};exs.forEach(e=>{g[e.label]=(g[e.label]||0)+1});
+  const box=$('sgLista');box.textContent='';
+  const ks=Object.keys(g);
+  if(!ks.length){const p=document.createElement('p');p.className='rot';p.textContent='Nenhum sinal ensinado ainda.';box.append(p)}
+  ks.forEach(l=>{
+    const row=document.createElement('div');row.className='sgrow';
+    const s=document.createElement('span');s.textContent=l+' · '+g[l]+(g[l]===1?' exemplo':' exemplos')+(g[l]<3?' (grave pelo menos 3)':'');
+    const b=document.createElement('button');b.className='mini perigo';b.textContent='Apagar';
+    on(b,()=>{exs=exs.filter(e=>e.label!==l);salva();meta=limiares(exs);lista()});
+    row.append(s,b);box.append(row);
+  });
+}
+
+async function leitor(){
+  if(lmk)return true;
+  msg('Carregando o leitor de mãos…',true);
+  try{
+    mp=await import(MP+'/vision_bundle.mjs');
+    const fs=await mp.FilesetResolver.forVisionTasks(MP+'/wasm');
+    try{lmk=await mp.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:MODELO,delegate:'GPU'},runningMode:'VIDEO',numHands:2})}
+    catch(e){lmk=await mp.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:MODELO,delegate:'CPU'},runningMode:'VIDEO',numHands:2})}
+    return true;
+  }catch(e){msg('Não consegui carregar o leitor de mãos. Verifique a internet.');lmk=null;return false}
+}
+
+async function liga(){
+  if(stream){desliga();return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg('Este navegador não permite usar a câmera nesta página.');return}
+  if(!(await leitor()))return;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+  }catch(e){
+    stream=null;
+    msg((e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))?'Permita a câmera nas configurações do navegador para este site.':(e&&e.name==='NotFoundError')?'Nenhuma câmera encontrada neste aparelho.':'Não consegui ligar a câmera.');
+    return;
+  }
+  vid.srcObject=stream;vid.muted=true;try{await vid.play()}catch(e){}
+  cv.width=vid.videoWidth||640;cv.height=vid.videoHeight||480;
+  $('sgLiga').textContent='Desligar câmera';
+  seg=null;pres=0;aus=0;rodando=true;
+  msg(modoS==='R'?'Câmera ligada. Faça um sinal com as mãos à vista.':'Câmera ligada. Escolha o nome do sinal e toque em Gravar.',true);
+  requestAnimationFrame(laco);
+}
+function desliga(){
+  rodando=false;gravando=false;seg=null;
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  vid.srcObject=null;ctx.clearRect(0,0,cv.width,cv.height);
+  $('sgLiga').textContent='Ligar câmera';
+}
+
+function desenha(res){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  if(!res||!res.landmarks)return;
+  res.landmarks.forEach(l=>{
+    ctx.strokeStyle='rgba(159,224,255,.9)';ctx.lineWidth=3;
+    if(mp&&mp.HandLandmarker&&mp.HandLandmarker.HAND_CONNECTIONS){
+      mp.HandLandmarker.HAND_CONNECTIONS.forEach(c=>{ctx.beginPath();ctx.moveTo(l[c.start].x*cv.width,l[c.start].y*cv.height);ctx.lineTo(l[c.end].x*cv.width,l[c.end].y*cv.height);ctx.stroke()});
+    }
+    ctx.fillStyle='#2ecc71';
+    l.forEach(p=>{ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,4,0,6.3);ctx.fill()});
+  });
+}
+
+function laco(){
+  if(!rodando)return;
+  requestAnimationFrame(laco);
+  if(!lmk||vid.readyState<2)return;
+  const t=performance.now();
+  if(t-ultimo<60||vid.currentTime===ultT)return;
+  ultimo=t;ultT=vid.currentTime;
+  let res;try{res=lmk.detectForVideo(vid,t)}catch(e){return}
+  desenha(res);
+  const hands=(res.landmarks||[]).map((l,i)=>({label:(res.handedness&&res.handedness[i]&&res.handedness[i][0]&&res.handedness[i][0].categoryName)||'Right',lm:l}));
+  quadro(hands.length?featFrame(hands):null);
+}
+
+function quadro(fr){
+  if(modoS==='E'){if(gravando)buf.push(fr);return}
+  if(fr){
+    aus=0;
+    if(!seg){pres++;if(pres>=3){seg=[];msg('Lendo o sinal…',true)}}
+    if(seg){seg.push(fr);if(seg.length>70)fim()}
+  }else{
+    pres=0;
+    if(seg){aus++;if(aus>=8)fim()}
+  }
+}
+function fim(){
+  const s=seg;seg=null;aus=0;pres=0;
+  if(!s||s.length<8){msg('Sinal muito curto. Tente de novo.');return}
+  if(!exs.length){msg('Ainda não há sinais ensinados. Use a aba Ensinar.');return}
+  const l=classifica(resample(s),exs,meta),d=decide(l);
+  mostra(d,l);
+}
+
+function mostra(d,l){
+  const box=$('sgRes');box.hidden=false;
+  const alt=$('sgAlt');alt.textContent='';
+  if(!d.ok){
+    atual=null;
+    $('sgTxt').innerHTML='Não reconheci este sinal.';
+    $('sgConf').textContent='Peça para a pessoa repetir ou escrever.';
+    $('sgOk').hidden=true;$('sgNao').textContent='Fechar';
+    msg('');return;
+  }
+  atual=d.label;
+  $('sgTxt').innerHTML='Parece ser: <b></b>';$('sgTxt').querySelector('b').textContent=d.label;
+  $('sgConf').textContent='Confiança '+d.conf+'. Pergunte à pessoa se é isso mesmo.';
+  $('sgOk').hidden=false;$('sgNao').textContent='Não é isso';
+  l.slice(1,3).filter(x=>x.n>=2).forEach(x=>{
+    const b=document.createElement('button');b.className='chip';b.textContent='Seria: '+x.label;
+    on(b,()=>{atual=x.label;$('sgTxt').innerHTML='Proposto: <b></b>';$('sgTxt').querySelector('b').textContent=x.label});
+    alt.append(b);
+  });
+  msg('');vibra();
+}
+on($('sgOk'),()=>{if(atual){add(atual,'C',' · por câmera, confirmado');vibra()}$('sgRes').hidden=true;atual=null});
+on($('sgNao'),()=>{$('sgRes').hidden=true;atual=null});
+
+// Ensinar
+function grava(){
+  if(!stream){msg('Ligue a câmera primeiro.');return}
+  const nome=$('sgNome').value.trim();
+  if(!nome){msg('Escreva o nome do sinal (a palavra que ele significa).');return}
+  if(gravando)return;
+  let n=3;
+  const tic=()=>{
+    if(!stream)return;
+    if(n>0){msg('Prepare-se… '+n,true);n--;setTimeout(tic,800);return}
+    buf=[];gravando=true;msg('Gravando… faça o sinal agora',true);
+    setTimeout(()=>{
+      gravando=false;
+      const s=buf.filter(Boolean);
+      if(s.length<8){msg('Não vi as mãos direito. Tente de novo, com mais luz e as mãos no quadro.');return}
+      exs.push({label:nome,seq:resample(s)});
+      if(salva()){meta=limiares(exs);lista();const c=exs.filter(e=>e.label===nome).length;msg('Exemplo salvo ('+c+' de '+nome+'). Grave pelo menos 3, em momentos diferentes.',true);vibra()}
+      else exs.pop();
+    },2800);
+  };
+  tic();
+}
+
+function aba(m){
+  modoS=m;
+  $('sgTR').classList.toggle('on',m==='R');$('sgTE').classList.toggle('on',m==='E');
+  $('sgPR').hidden=m!=='R';$('sgPE').hidden=m!=='E';
+  seg=null;gravando=false;$('sgRes').hidden=true;msg('');
+}
+on($('sgTR'),()=>aba('R'));on($('sgTE'),()=>aba('E'));
+on($('sgLiga'),liga);
+on($('sgGrava'),grava);
+on($('sgApagaTudo'),()=>{exs=[];meta={};salva();lista()});
+['Oi','Sim','Não','Obrigado','Por favor','Ajuda','Dúvida','Documento','Dinheiro','Quando','Onde','Preciso conversar'].forEach(t=>{
+  const b=document.createElement('button');b.className='chip';b.textContent=t;
+  on(b,()=>{$('sgNome').value=t});$('sgSug').append(b);
+});
+
+on($('abreSinais'),()=>{$('dMais').close();$('dSinais').showModal()});
+on($('abreSinais2'),()=>{$('dCam').close();$('dSinais').showModal()});
+on($('fechaSinais'),()=>$('dSinais').close());
+$('dSinais').addEventListener('click',e=>{if(e.target===$('dSinais'))$('dSinais').close()});
+$('dSinais').addEventListener('close',()=>{desliga();$('sgRes').hidden=true;msg('')});
+
+exs=carrega();meta=limiares(exs);lista();
+})();
+
 
 // Janelas
 function janela(d,abrir,fechar){on($(abrir),()=>$(d).showModal());if(fechar)on($(fechar),()=>$(d).close());$(d).addEventListener('click',e=>{if(e.target===$(d))$(d).close()})}
