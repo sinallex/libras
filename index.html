@@ -4,29 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a6e9c">
+<meta name="description" content="SinalLex: atendimento a pessoas surdas com tradução para Libras e conversa por escrito ou por voz.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Libras">
-<title>Conversa em Libras</title>
+<meta name="apple-mobile-web-app-title" content="SinalLex">
+<title>SinalLex</title>
 <style>
-:root{--az:#0a6e9c;--vd:#1f7a3a;--bg:#fff;--ink:#111;--soft:#eef4f7}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--ink:#eef2f4;--soft:#1a2a33;--az:#5cc0ee;--vd:#6fd68f}}
+:root{--az:#0a6e9c;--vd:#1f7a3a;--vm:#b3261e;--bg:#fff;--ink:#111;--soft:#eef4f7}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--ink:#eef2f4;--soft:#1a2a33;--az:#5cc0ee;--vd:#6fd68f;--vm:#ff8a80}}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 system-ui,-apple-system,Arial,sans-serif;padding:0 14px calc(40px + env(safe-area-inset-bottom));padding-left:max(14px,env(safe-area-inset-left));padding-right:70px}
-h1{font-size:26px;margin:14px 0 6px}
-h2{font-size:19px;margin:22px 0 6px}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.45 system-ui,-apple-system,Arial,sans-serif;padding:0 14px calc(30px + env(safe-area-inset-bottom));padding-left:max(14px,env(safe-area-inset-left));padding-right:76px}
+header{padding:12px 0 4px}
+h1{font-size:30px;margin:0;letter-spacing:.3px}
+h1 span{color:var(--az)}
+.sub{margin:2px 0 0;font-size:16px;opacity:.85}
+h2{font-size:20px;margin:18px 0 6px}
 .dica{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:16px;margin:8px 0}
-textarea{width:100%;font:inherit;font-size:20px;padding:10px;border-radius:12px;border:3px solid var(--az);background:var(--bg);color:var(--ink);min-height:76px;resize:vertical}
+textarea{width:100%;font:inherit;font-size:22px;padding:10px;border-radius:12px;border:3px solid var(--az);background:var(--bg);color:var(--ink);min-height:84px;resize:vertical}
 #ele{border-color:var(--vd);font-size:24px;font-weight:700}
-button{font:inherit;font-size:16px;min-height:46px;padding:8px 14px;margin:4px 4px 4px 0;border-radius:10px;border:2px solid var(--az);background:transparent;color:var(--az);touch-action:manipulation}
+button{font:inherit;font-size:17px;min-height:48px;padding:8px 16px;margin:4px 6px 4px 0;border-radius:12px;border:2px solid var(--az);background:transparent;color:var(--az);touch-action:manipulation;display:inline-flex;align-items:center;gap:8px;justify-content:center}
 button.cheio{background:var(--az);color:var(--bg);font-weight:700}
-.envia{width:100%;margin:6px 0}
-#mostra{position:sticky;top:0;z-index:5;background:var(--bg);font-size:28px;font-weight:700;border:3px dashed var(--az);border-radius:14px;padding:14px;margin:10px 0;cursor:pointer}
-.fr{font-size:22px;padding:10px 12px;margin:6px 0;border-radius:10px;background:var(--soft);cursor:pointer}
-.h{margin:4px 0;padding:6px 10px;background:var(--soft);border-left:6px solid var(--az);font-size:17px}
+button.verde{border-color:var(--vd);color:var(--vd)}
+button.verde.cheio{background:var(--vd);color:var(--bg)}
+button.perigo{border-color:var(--vm);color:var(--vm)}
+button[aria-pressed=true]{background:var(--vm);border-color:var(--vm);color:#fff;animation:pulsa 1.1s infinite}
+@keyframes pulsa{50%{opacity:.7}}
+button svg{width:22px;height:22px;flex:none}
+button:disabled{opacity:.5}
+.linha{display:flex;flex-wrap:wrap;margin-top:2px}
+.linha .cheio{flex:1 1 140px}
+#status,#status2{font-size:15px;min-height:20px;margin:2px 0;color:var(--vm)}
+#mostra{position:sticky;top:0;z-index:5;background:var(--bg);font-size:30px;line-height:1.3;font-weight:700;border:3px dashed var(--az);border-radius:14px;padding:14px;margin:10px 0;cursor:pointer}
+.rot{font-size:14px;opacity:.8;margin:0}
+.fr{font-size:23px;padding:10px 12px;margin:6px 0;border-radius:10px;background:var(--soft);cursor:pointer}
+.h{margin:4px 0;padding:6px 10px;background:var(--soft);border-left:6px solid var(--az);font-size:18px}
 .h.c{border-left-color:var(--vd)}
-.aviso{font-size:15px;opacity:.85;margin-top:24px}
+.grupo{font-size:15px;font-weight:700;margin:10px 0 0;opacity:.85}
+.painel{border:2px solid var(--soft);border-radius:12px;padding:6px 12px 12px;margin:8px 0}
+.painel[hidden]{display:none}
+footer{margin-top:26px;font-size:14px;opacity:.8}
 </style>
 </head>
 <body>
@@ -37,65 +54,140 @@ button.cheio{background:var(--az);color:var(--bg);font-weight:700}
   <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
 </div>
 
-<h1>Conversa em Libras</h1>
+<header>
+  <h1>Sinal<span>Lex</span></h1>
+  <p class="sub">Atendimento em Libras, por escrito ou por voz</p>
+</header>
 <div class="dica">Toque uma vez na <b>mãozinha azul</b> (lado direito) para ligar o boneco. Depois toque na frase grande para ele sinalizar.</div>
 
-<h2>1. Escreva para o cliente</h2>
-<textarea id="eu" placeholder="Escreva aqui" enterkeyhint="send"></textarea>
-<button class="cheio envia" id="enviar">Mostrar frase</button>
-<div id="rapidas"></div>
+<div id="mostra" aria-live="polite">Escreva ou fale abaixo e toque em Mostrar.</div>
+<p class="rot">Toque na frase acima para o boneco sinalizar.</p>
 
-<div id="mostra" aria-live="polite">Escreva acima e toque em Mostrar frase.</div>
+<h2>Escritório</h2>
+<textarea id="eu" placeholder="Escreva aqui ou toque em Falar" enterkeyhint="send"></textarea>
+<div id="status"></div>
+<div class="linha">
+  <button class="cheio" id="enviar">Mostrar</button>
+  <button id="micEu" aria-pressed="false"></button>
+</div>
 
-<h2>2. O cliente responde aqui</h2>
-<textarea id="ele" style="border-color:var(--vd)" placeholder="O cliente escreve aqui" enterkeyhint="send"></textarea>
-<button class="cheio envia" id="resp" style="background:var(--vd);border-color:var(--vd)">Registrar resposta</button>
-<button id="limpar">Limpar conversa</button>
+<h2>Cliente</h2>
+<textarea id="ele" placeholder="O cliente escreve ou fala aqui" enterkeyhint="send"></textarea>
+<div id="status2"></div>
+<div class="linha">
+  <button class="cheio verde" id="resp">Registrar resposta</button>
+  <button class="verde" id="micEle" aria-pressed="false"></button>
+</div>
 <div id="hist"></div>
 
-<h2>3. Mensagem preparada (andamento do processo)</h2>
-<textarea id="prep" placeholder="Cole aqui a explicação em frases curtas" style="font-size:17px;border-color:#888"></textarea>
-<button class="cheio" id="dividir">Dividir em frases</button>
-<button id="apagarprep">Apagar mensagem</button>
-<div id="lista"></div>
+<div class="linha" style="margin-top:14px">
+  <button id="tPron">Frases prontas</button>
+  <button id="tPrep">Explicar processo</button>
+  <button id="tEdit">Editar frases</button>
+  <button class="perigo" id="nova">Nova conversa</button>
+</div>
 
-<h2>4. Frases rápidas</h2>
-<div class="dica">Uma frase por linha. Fica salva neste aparelho.</div>
-<textarea id="edit" style="font-size:16px;border-color:#888;min-height:140px"></textarea>
-<button class="cheio" id="salvar">Salvar frases</button>
-<button id="padrao">Voltar ao padrão</button>
-<span id="ok"></span>
+<div class="painel" id="pPron" hidden><div id="rapidas"></div></div>
 
-<p class="aviso">O boneco ajuda, mas não substitui um intérprete de Libras. Em assunto importante (acordo, audiência, assinatura), chame um intérprete. Ao terminar cada atendimento, toque em Limpar conversa e Apagar mensagem.</p>
+<div class="painel" id="pPrep" hidden>
+  <p class="rot" style="margin:8px 0">Cole a explicação em frases curtas e toque em Dividir. Cada frase vira um item para tocar, um de cada vez.</p>
+  <textarea id="prep" placeholder="Cole aqui a explicação do processo" style="font-size:18px;border-color:#888"></textarea>
+  <div class="linha"><button class="cheio" id="dividir">Dividir em frases</button><button id="apagarprep">Apagar</button></div>
+  <div id="lista"></div>
+</div>
+
+<div class="painel" id="pEdit" hidden>
+  <p class="rot" style="margin:8px 0">Uma frase por linha. Linha começando com # cria um grupo. Fica salvo neste aparelho.</p>
+  <textarea id="edit" style="font-size:17px;border-color:#888;min-height:180px"></textarea>
+  <div class="linha"><button class="cheio" id="salvar">Salvar</button><button id="padrao">Voltar ao padrão</button><span id="ok"></span></div>
+</div>
+
+<footer>
+  <p>O boneco ajuda, mas não substitui um intérprete de Libras. Em assunto importante (acordo, audiência, assinatura), chame um intérprete. Ao terminar cada atendimento, toque em Nova conversa.</p>
+  <p>SinalLex. Desenvolvido por EVQ.</p>
+</footer>
 
 <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
 <script>
-try{new window.VLibras.Widget('https://vlibras.gov.br/app');}catch(e){}
+(function(){
+// Boneco: tenta com opções (avatar, posição); se falhar, usa o jeito simples
+try{new window.VLibras.Widget({rootPath:'https://vlibras.gov.br/app',avatar:'hosana',opacity:1,position:'R'});}
+catch(e){try{new window.VLibras.Widget('https://vlibras.gov.br/app');}catch(e2){}}
 
-const PADRAO=['Bom dia.','Boa tarde.','Tudo bem?','Você entendeu?','Você tem alguma dúvida?','Escreva sua pergunta no quadro verde.','Espere um momento, por favor.','Vou chamar o advogado.','Seu processo ainda não terminou.','Pode demorar.','Quando tiver novidade, nós vamos avisar você.','Traga seus documentos.','Obrigado. Deus abençoe!'];
+const PADRAO='# Receber\nBom dia.\nBoa tarde.\nTudo bem?\nEscreva ou fale sua pergunta.\nEspere um momento, por favor.\n# Explicar\nVocê entendeu?\nVocê tem alguma dúvida?\nSeu processo ainda não terminou.\nPode demorar.\nQuando tiver novidade, nós vamos avisar você.\nTraga seus documentos.\n# Encerrar\nVou chamar o advogado.\nObrigado. Deus abençoe!';
 const $=id=>document.getElementById(id);
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
-const INICIAL='Escreva acima e toque em Mostrar frase.';
+const INICIAL='Escreva ou fale abaixo e toque em Mostrar.';
+
+// O VLibras captura cliques; os botões são tratados antes dele
+function on(el,fn){el._h=fn}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&b._h){e.stopPropagation();e.preventDefault();b._h(e)}},true);
+
+const ICONE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 
 function add(t,quem){t=t.trim();if(!t)return;const p=document.createElement('p');p.className='h'+(quem==='C'?' c':'');p.textContent=(quem==='C'?'Cliente: ':'Escritório: ')+t;$('hist').prepend(p)}
 function mostrar(t){t=t.trim();if(!t)return;$('mostra').textContent=t;add(t,'E');window.scrollTo({top:0,behavior:'smooth'})}
 
-$('enviar').onclick=()=>{mostrar($('eu').value);$('eu').value=''};
-$('eu').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('enviar').click()}});
-$('resp').onclick=()=>{add($('ele').value,'C');$('ele').value=''};
-$('ele').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('resp').click()}});
-$('limpar').onclick=()=>{$('hist').textContent='';$('mostra').textContent=INICIAL};
+on($('enviar'),()=>{mostrar($('eu').value);$('eu').value=''});
+$('eu').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('enviar')._h()}});
+on($('resp'),()=>{add($('ele').value,'C');$('ele').value=''});
+$('ele').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('resp')._h()}});
 
-function rapidas(arr){const r=$('rapidas');r.textContent='';arr.forEach(q=>{const b=document.createElement('button');b.textContent=q;b.onclick=()=>mostrar(q);r.append(b)});$('edit').value=arr.join('\n')}
+// Ditado por voz (transcreve enquanto fala)
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function microfone(btn,ta,st){
+  const rotulo=(ativo)=>{btn.setAttribute('aria-pressed',ativo?'true':'false');btn.innerHTML=ICONE+'<span>'+(ativo?'Parar':'Falar')+'</span>'};
+  rotulo(false);
+  if(!SR){btn.disabled=true;btn.querySelector('span').textContent='Voz indisponível';st.textContent='Este navegador não faz ditado por voz. Use o Chrome (Android) ou o Safari (iPhone).';return}
+  let rec=null,ativo=false,base='';
+  on(btn,()=>{
+    if(ativo){try{rec.stop()}catch(e){}return}
+    st.textContent='';
+    rec=new SR();rec.lang='pt-BR';rec.continuous=true;rec.interimResults=true;
+    base=ta.value.trim();base=base?base+' ':'';
+    rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;ta.value=base+t};
+    rec.onerror=e=>{
+      if(e.error==='not-allowed'||e.error==='service-not-allowed')st.textContent='Permita o microfone nas configurações do navegador para este site.';
+      else if(e.error==='no-speech')st.textContent='Não ouvi nada. Tente de novo.';
+      else if(e.error!=='aborted')st.textContent='Não consegui ouvir ('+e.error+').';
+    };
+    rec.onend=()=>{ativo=false;rotulo(false)};
+    try{rec.start();ativo=true;rotulo(true)}catch(err){st.textContent='Não foi possível iniciar o microfone.'}
+  });
+}
+microfone($('micEu'),$('eu'),$('status'));
+microfone($('micEle'),$('ele'),$('status2'));
+
+// Frases prontas em grupos
+function rapidas(txt){
+  const r=$('rapidas');r.textContent='';
+  txt.split('\n').map(s=>s.trim()).filter(Boolean).forEach(l=>{
+    if(l[0]==='#'){const g=document.createElement('p');g.className='grupo';g.textContent=l.replace(/^#+\s*/,'');r.append(g)}
+    else{const b=document.createElement('button');b.textContent=l;on(b,()=>mostrar(l));r.append(b)}
+  });
+  $('edit').value=txt;
+}
 function lista(txt){const l=$('lista');l.textContent='';txt.split(/\n+|(?<=[.!?])\s+/).map(s=>s.trim()).filter(Boolean).forEach((s,i)=>{const p=document.createElement('p');p.className='fr';p.textContent=(i+1)+'. '+s;l.append(p)})}
-$('dividir').onclick=()=>{lista($('prep').value);ls.set('cl_prep',$('prep').value)};
-$('apagarprep').onclick=()=>{$('prep').value='';$('lista').textContent='';ls.del('cl_prep')};
-$('salvar').onclick=()=>{const a=$('edit').value.split('\n').map(s=>s.trim()).filter(Boolean);ls.set('cl_rapidas',JSON.stringify(a));rapidas(a);$('ok').textContent='Salvo.';setTimeout(()=>$('ok').textContent='',2500)};
-$('padrao').onclick=()=>{ls.del('cl_rapidas');rapidas(PADRAO)};
+on($('dividir'),()=>{lista($('prep').value);ls.set('cl_prep',$('prep').value)});
+on($('apagarprep'),()=>{$('prep').value='';$('lista').textContent='';ls.del('cl_prep')});
+on($('salvar'),()=>{const t=$('edit').value;ls.set('cl_rapidas2',t);rapidas(t);$('ok').textContent='Salvo.';setTimeout(()=>$('ok').textContent='',2500)});
+on($('padrao'),()=>{ls.del('cl_rapidas2');rapidas(PADRAO)});
 
-let r=null;try{r=JSON.parse(ls.get('cl_rapidas')||'null')}catch(e){}
-rapidas(Array.isArray(r)&&r.length?r:PADRAO);
+// Abrir e fechar painéis
+function painel(botao,id){on($(botao),()=>{const p=$(id);const abrir=p.hidden;['pPron','pPrep','pEdit'].forEach(x=>$(x).hidden=true);p.hidden=!abrir})}
+painel('tPron','pPron');painel('tPrep','pPrep');painel('tEdit','pEdit');
+
+// Nova conversa: apaga tudo
+on($('nova'),()=>{
+  $('hist').textContent='';$('mostra').textContent=INICIAL;
+  $('eu').value='';$('ele').value='';$('prep').value='';$('lista').textContent='';ls.del('cl_prep');
+  $('status').textContent='';$('status2').textContent='';
+  window.scrollTo({top:0});
+});
+
+rapidas(ls.get('cl_rapidas2')||PADRAO);
 const pp=ls.get('cl_prep');if(pp){$('prep').value=pp;lista(pp)}
+})();
 </script>
 </body>
 </html>
