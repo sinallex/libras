@@ -44,6 +44,9 @@ button:disabled{opacity:.5}
 .painel{border:2px solid var(--soft);border-radius:12px;padding:6px 12px 12px;margin:8px 0}
 .painel[hidden]{display:none}
 footer{margin-top:26px;font-size:14px;opacity:.8}
+#selo{position:fixed;z-index:2147483000;pointer-events:none;background:#0a6e9c;color:#fff;font:700 15px/1 system-ui,Arial,sans-serif;letter-spacing:.5px;padding:6px 12px;border-radius:10px 10px 0 0;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#selo span{color:#9fe0ff}
+#selo[hidden]{display:none}
 #espaco{height:0}
 body.boneco #espaco{height:410px}
 @media (max-width:480px){h1{font-size:26px}.sub{display:none}.dica{font-size:14px;padding:6px 10px;margin:6px 0}#mostra{font-size:26px;padding:10px;margin:6px 0}textarea{min-height:64px;font-size:20px}h2{margin:10px 0 4px;font-size:18px}.rot{display:none}}
@@ -74,12 +77,10 @@ body.boneco #espaco{height:410px}
   <button id="micEu" aria-pressed="false"></button>
 </div>
 
-<h2>Cliente</h2>
-<textarea id="ele" placeholder="O cliente escreve ou fala aqui" enterkeyhint="send"></textarea>
-<div id="status2"></div>
+<h2>Cliente escreve aqui</h2>
+<textarea id="ele" placeholder="O cliente digita a mensagem aqui" enterkeyhint="send"></textarea>
 <div class="linha">
-  <button class="cheio verde" id="resp">Registrar resposta</button>
-  <button class="verde" id="micEle" aria-pressed="false"></button>
+  <button class="cheio verde" id="resp">Enviar mensagem do cliente</button>
 </div>
 <div id="hist"></div>
 
@@ -105,6 +106,7 @@ body.boneco #espaco{height:410px}
   <div class="linha"><button class="cheio" id="salvar">Salvar</button><button id="padrao">Voltar ao padrão</button><span id="ok"></span></div>
 </div>
 
+<div id="selo" hidden>Sinal<span>Lex</span></div>
 <div id="espaco"></div>
 <footer>
   <p>O boneco ajuda, mas não substitui um intérprete de Libras. Em assunto importante (acordo, audiência, assinatura), chame um intérprete. Ao terminar cada atendimento, toque em Nova conversa.</p>
@@ -160,7 +162,6 @@ function microfone(btn,ta,st){
   });
 }
 microfone($('micEu'),$('eu'),$('status'));
-microfone($('micEle'),$('ele'),$('status2'));
 
 // Frases prontas em grupos
 function rapidas(txt){
@@ -185,7 +186,7 @@ painel('tPron','pPron');painel('tPrep','pPrep');painel('tEdit','pEdit');
 on($('nova'),()=>{
   $('hist').textContent='';$('mostra').textContent=INICIAL;
   $('eu').value='';$('ele').value='';$('prep').value='';$('lista').textContent='';ls.del('cl_prep');
-  $('status').textContent='';$('status2').textContent='';
+  $('status').textContent='';
   window.scrollTo({top:0});
 });
 
@@ -193,7 +194,10 @@ on($('nova'),()=>{
 function ancora(){
   const h=document.getElementById('vlibras-app-root');if(!h||!h.shadowRoot)return;
   const p=[...h.shadowRoot.querySelectorAll('div')].find(e=>typeof e.className==='string'&&e.className.indexOf('top-1/2')>-1&&e.className.indexOf('fixed')>-1);
-  document.body.classList.toggle('boneco',!!p&&p.getBoundingClientRect().width>100);
+  const rc=p&&p.getBoundingClientRect(),vis=!!p&&rc.width>100;
+  document.body.classList.toggle('boneco',vis);
+  const sl=document.getElementById('selo');
+  if(vis){sl.hidden=false;sl.style.left=rc.left+'px';sl.style.top=(rc.top-sl.offsetHeight)+'px'}else sl.hidden=true;
   if(p&&!p.dataset.sl){p.dataset.sl='1';p.style.top='auto';p.style.bottom='8px';p.style.right='8px';p.style.transform='none'}
 }
 setInterval(ancora,700);
