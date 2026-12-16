@@ -44,6 +44,9 @@ button:disabled{opacity:.5}
 .painel{border:2px solid var(--soft);border-radius:12px;padding:6px 12px 12px;margin:8px 0}
 .painel[hidden]{display:none}
 footer{margin-top:26px;font-size:14px;opacity:.8}
+#espaco{height:0}
+body.boneco #espaco{height:410px}
+@media (max-width:480px){h1{font-size:26px}.sub{display:none}.dica{font-size:14px;padding:6px 10px;margin:6px 0}#mostra{font-size:26px;padding:10px;margin:6px 0}textarea{min-height:64px;font-size:20px}h2{margin:10px 0 4px;font-size:18px}.rot{display:none}}
 </style>
 </head>
 <body>
@@ -102,6 +105,7 @@ footer{margin-top:26px;font-size:14px;opacity:.8}
   <div class="linha"><button class="cheio" id="salvar">Salvar</button><button id="padrao">Voltar ao padrão</button><span id="ok"></span></div>
 </div>
 
+<div id="espaco"></div>
 <footer>
   <p>O boneco ajuda, mas não substitui um intérprete de Libras. Em assunto importante (acordo, audiência, assinatura), chame um intérprete. Ao terminar cada atendimento, toque em Nova conversa.</p>
   <p>SinalLex. Desenvolvido por EVQ.</p>
@@ -184,6 +188,15 @@ on($('nova'),()=>{
   $('status').textContent='';$('status2').textContent='';
   window.scrollTo({top:0});
 });
+
+// Prende o painel do boneco embaixo da tela, para não cobrir a frase e os quadros
+function ancora(){
+  const h=document.getElementById('vlibras-app-root');if(!h||!h.shadowRoot)return;
+  const p=[...h.shadowRoot.querySelectorAll('div')].find(e=>typeof e.className==='string'&&e.className.indexOf('top-1/2')>-1&&e.className.indexOf('fixed')>-1);
+  document.body.classList.toggle('boneco',!!p&&p.getBoundingClientRect().width>100);
+  if(p&&!p.dataset.sl){p.dataset.sl='1';p.style.top='auto';p.style.bottom='8px';p.style.right='8px';p.style.transform='none'}
+}
+setInterval(ancora,700);
 
 rapidas(ls.get('cl_rapidas2')||PADRAO);
 const pp=ls.get('cl_prep');if(pp){$('prep').value=pp;lista(pp)}
