@@ -124,6 +124,7 @@ footer{margin:22px 0 6px;font-size:12.5px;opacity:.85;text-align:center}
       <div><h1>Sinal<span>Lex</span></h1><p>Atendimento em Libras</p></div>
     </div>
     <div class="acoes">
+      <button class="ic" id="bCam" aria-label="Câmera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7 16 12l7 5z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></button>
       <button class="ic" id="bAjuda" aria-label="Como usar">?</button>
       <button class="ic" id="bMais" aria-label="Mais opções"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
     </div>
@@ -168,6 +169,17 @@ footer{margin:22px 0 6px;font-size:12.5px;opacity:.85;text-align:center}
     </div>
   </div>
 </div>
+
+<dialog id="dCam">
+  <div class="dlg">
+    <h2>Câmera</h2>
+    <p class="rot">O vídeo fica só neste aparelho: nada é enviado nem salvo na internet. Peça a autorização de quem for filmado antes de gravar. A câmera não traduz os sinais; ela serve para gravar e mostrar a um intérprete ou a alguém de confiança.</p>
+    <video id="vid" playsinline muted style="width:100%;border-radius:16px;background:#0d2330;max-height:48vh;transform:scaleX(-1);margin-top:8px"></video>
+    <p id="camSt" class="rot" style="min-height:20px;color:#c0392b"></p>
+    <div class="linha"><button class="cheio" id="camLiga">Ligar câmera</button><button id="camGrava" disabled>Gravar</button><button id="camBaixa" disabled>Baixar vídeo</button></div>
+    <button id="fechaCam" style="width:100%;margin-top:10px">Fechar</button>
+  </div>
+</dialog>
 
 <dialog id="dAjuda">
   <div class="dlg">
@@ -297,9 +309,57 @@ on($('dividir'),()=>{lista($('prep').value);ls.set('cl_prep',$('prep').value);$(
 on($('apagarprep'),()=>{$('prep').value='';lista('');ls.del('cl_prep')});
 on($('fechaPartes'),()=>{lista('');$('prep').value='';ls.del('cl_prep')});
 
+// Câmera (só neste aparelho; sem áudio, sem envio)
+(function(){
+  const vid=$('vid'),st=$('camSt'),bL=$('camLiga'),bG=$('camGrava'),bB=$('camBaixa');
+  let stream=null,rec=null,chunks=[],url=null,mime='';
+  function para(){if(rec&&rec.state!=='inactive'){try{rec.stop()}catch(e){}}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+  function limpa(){if(url){URL.revokeObjectURL(url);url=null}vid.removeAttribute('src');vid.srcObject=null;vid.controls=false;vid.style.transform='scaleX(-1)'}
+  function zera(){para();limpa();bL.textContent='Ligar câmera';bG.textContent='Gravar';bG.disabled=true;bB.disabled=true;st.textContent=''}
+  on(bL,async()=>{
+    if(stream){zera();return}
+    limpa();bB.disabled=true;st.textContent='';
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){st.textContent='Este navegador não permite usar a câmera nesta página.';return}
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+      vid.srcObject=stream;vid.muted=true;vid.controls=false;vid.style.transform='scaleX(-1)';try{await vid.play()}catch(e){}
+      bG.disabled=false;bL.textContent='Desligar câmera';
+    }catch(e){
+      stream=null;
+      st.textContent=(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))?'Permita a câmera nas configurações do navegador para este site.':(e&&e.name==='NotFoundError')?'Nenhuma câmera encontrada neste aparelho.':'Não consegui ligar a câmera.';
+    }
+  });
+  on(bG,()=>{
+    if(rec&&rec.state==='recording'){rec.stop();return}
+    if(!stream||typeof MediaRecorder==='undefined'){st.textContent='Este navegador não grava vídeo.';return}
+    mime=['video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||'';
+    chunks=[];bB.disabled=true;
+    try{rec=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream)}catch(e){st.textContent='Não consegui iniciar a gravação.';return}
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=()=>{
+      bG.textContent='Gravar';
+      if(!chunks.length)return;
+      const blob=new Blob(chunks,{type:rec.mimeType||mime||'video/webm'});
+      if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+      limpa();url=URL.createObjectURL(blob);vid.src=url;vid.controls=true;vid.style.transform='none';vid.muted=false;
+      bL.textContent='Ligar câmera';bG.disabled=true;bB.disabled=false;st.textContent='Gravação pronta. Toque em Baixar vídeo para guardar neste aparelho.';st.style.color='#1f7a3a';
+    };
+    st.style.color='#c0392b';st.textContent='';
+    rec.start();bG.textContent='Parar gravação';
+  });
+  on(bB,()=>{
+    if(!url)return;
+    const ext=(rec&&rec.mimeType&&rec.mimeType.indexOf('mp4')>-1)||mime.indexOf('mp4')>-1?'mp4':'webm';
+    const d=new Date(),p=n=>String(n).padStart(2,'0');
+    const a=document.createElement('a');a.href=url;a.download='sinallex-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.'+ext;
+    document.body.append(a);a.click();a.remove();
+  });
+  $('dCam').addEventListener('close',()=>{zera();st.style.color='#c0392b'});
+})();
+
 // Janelas
 function janela(d,abrir,fechar){on($(abrir),()=>$(d).showModal());if(fechar)on($(fechar),()=>$(d).close());$(d).addEventListener('click',e=>{if(e.target===$(d))$(d).close()})}
-janela('dAjuda','bAjuda','fechaAjuda');janela('dMais','bMais','fechaMais');
+janela('dCam','bCam','fechaCam');janela('dAjuda','bAjuda','fechaAjuda');janela('dMais','bMais','fechaMais');
 $('dAjuda').addEventListener('close',()=>ls.set('cl_tut2','1'));
 
 $('auto').checked=ls.get('cl_auto')!=='0';
